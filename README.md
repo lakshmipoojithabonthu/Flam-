@@ -1,49 +1,77 @@
-# Frontend Internship Assignment — Trip Planner
+# Trip Planner — Frontend Internship Assignment
 
-## What this app does
-This project implements a Trip Planner. Describe a trip (destination, duration, interests) and the app returns a day-by-day itinerary as structured JSON. The UI lets you expand days, add/remove/reorder stops, and persist the plan locally.
-
-## How to run locally
-1. Start the backend server:
-   - `cd server`
-   - `npm install`
-   - Copy `.env.example` to `.env` and add an OpenRouter API key if you want real model responses (PowerShell: `Copy-Item .env.example .env`).
-   - `npm run dev` (or `node index.js`)
-2. Start the frontend:
-   - `cd client`
-   - `npm install`
-   - `npm run dev`
-3. Open the URL printed by Vite (usually `http://localhost:5173` or a nearby port).
-
-## Quick test
-- Health: `curl http://localhost:3001/api/health`
-- Generate: `curl -X POST http://localhost:3001/api/trip -H "Content-Type: application/json" -d '{"prompt":"Barcelona, 3 days, mix of museums and beaches"}'`
-
-## AI usage note (honest)
-I used AI tools to assist during development for tasks like: brainstorming UI/UX options, generating example fallback content, and getting help with small code patterns. Tools used include GitHub Copilot for inline code completions and ChatGPT for design ideas and troubleshooting. All code and design decisions in this repo are my work; I used AI to speed routine parts and to explore alternatives but I reviewed and adapted every change.
-
-## How the app handles bad AI output
-- The server attempts to parse model output as JSON and falls back to a deterministic generator when no API key is set or when parsing fails.
-- The frontend validates the trip JSON with `client/src/lib/tripUtils.js` and shows a clear error message (with options to retry or use the fallback) when the structure is unexpected.
-
-## Known limitations
-- The app currently uses a simple deterministic fallback when the model is not configured.
-- Drag-and-drop reordering is not implemented yet (uses buttons to move items). This is a planned small feature.
-
-## Time spent (approx)
-- App and core features: 4–5 hours
-- Validation, error handling, and polish: 2–3 hours
-
-## Demo checklist (what to show)
-1. Start backend and frontend (see "How to run locally").
-2. Click "Use example" or generate an itinerary.
-3. Edit days and stops: add, remove, move between days.
-4. Show fallback behavior by running without an API key.
-
-## Next steps (for interview)
-- Add drag-and-drop reordering.
-- Add a Dark/Light toggle persisted to `localStorage`.
-- Add unit tests for `client/src/lib/tripUtils.js`.
+A small React + Node app that accepts a free-form trip prompt and returns a day-by-day itinerary. The UI lets you edit days, add/remove/reorder stops (buttons), and persist the last plan to localStorage.
 
 ---
-If you want, I can add a short screen recording script and a `Dockerfile` + `docker-compose.yml` to simplify cloud deployment.
+
+## Quick Overview
+- Frontend: Vite + React (client/)
+- Backend: Node + Express (server/)
+- Purpose: The app calls an LLM endpoint (`/api/trip`) to generate structured JSON itineraries. If no API key is configured, the server returns a deterministic fallback so the UI remains usable.
+
+---
+
+## Setup (local)
+1. Clone repo and open terminal at the project root:
+```powershell
+cd 'C:\Users\HI\OneDrive\Documents\Frontend-Assignment'
+```
+2. Install dependencies:
+```powershell
+cd server
+npm install
+cd ../client
+npm install
+```
+3. (Optional) Configure LLM access for real model responses:
+- Copy `server/.env.example` to `server/.env` and set `OPENROUTER_API_KEY` and optionally `OPENROUTER_MODEL`.
+
+4. Start services (two terminals):
+```powershell
+# terminal 1 - backend
+cd server
+npm run dev
+
+# terminal 2 - frontend
+cd client
+npm run dev
+```
+- Vite prints the local URL (usually `http://localhost:5173` or a nearby port).
+
+---
+
+## Usage
+- Open the frontend URL printed by Vite.
+- Enter a prompt (e.g. "Barcelona, 3 days, museums + beaches") and click **Generate itinerary** or click **Use example**.
+- Edit the returned itinerary: add a day, add stops, remove stops, move days or stops with the small arrow buttons.
+- Changes persist to `localStorage` so you can reload and continue editing.
+
+Quick API checks:
+```bash
+curl http://localhost:3001/api/health
+curl -X POST http://localhost:3001/api/trip -H "Content-Type: application/json" -d '{"prompt":"Test trip"}'
+```
+
+---
+
+## AI usage note (honest)
+I used AI tools as assistants during development for small, local tasks: GitHub Copilot for inline code completions and ChatGPT for design brainstorming and troubleshooting. All production code, architecture choices, and edits were reviewed and written by me. The repo contains no third-party project copied wholesale.
+
+Files involving AI interaction:
+- `server/index.js` — calls LLM (OpenRouter) at `/api/trip`, but falls back to a deterministic generator if no API key is present.
+- `client/src/lib/tripUtils.js` — normalizes & validates model JSON before rendering.
+
+---
+
+## Limitations
+- Drag-and-drop reordering is not implemented yet; uses buttons for moving items.
+- No automated tests included yet (I can add unit tests for `tripUtils` on request).
+- LLM integration requires setting `OPENROUTER_API_KEY` in `server/.env` to get real model results.
+
+---
+
+## Time spent (approx)
+- Core app + backend + validation: ~4 hours
+- UI polish and UX tweaks: ~2 hours
+- Debugging and run verification: ~1 hour
+
